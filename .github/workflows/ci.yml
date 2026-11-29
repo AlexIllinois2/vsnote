@@ -74,8 +74,27 @@ jobs:
           releaseName: ${{ github.ref_name }}
           releaseBody: |
             自动构建产物，对应 tag ${{ github.ref_name }}（commit ${{ github.sha }}）。
+
+            ### Nix 安装（Linux x64）
+            从本 Release 下载 `vsnote_<版本>_amd64.deb` 与 `vsnote_<版本>_nix_amd64.sh` 放到同一目录，执行：
+            ```bash
+            chmod +x vsnote_*_nix_amd64.sh && ./vsnote_*_nix_amd64.sh
+            ```
           releaseDraft: false
           prerelease: false
+
+      # Linux 额外发布 nix 一键安装脚本（与 deb 配套：下载后放同一目录运行）
+      - name: Upload nix install script (Linux)
+        if: ${{ runner.os == 'Linux' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p nix-asset
+          cp scripts/nix-install.sh "nix-asset/vsnote_${version}_nix_amd64.sh"
+          gh release upload "${{ github.ref_name }}" \
+            "nix-asset/vsnote_${version}_nix_amd64.sh" \
+            --clobber --repo "$GITHUB_REPOSITORY"
 
       # 额外上传构建产物到 Actions Artifacts，方便直接下载
       # （各平台只会命中自己的格式，未匹配的路径自动跳过）
@@ -90,3 +109,4 @@ jobs:
             src-tauri/target/release/bundle/msi/*.msi
             src-tauri/target/release/bundle/nsis/*-setup.exe
             src-tauri/target/release/bundle/dmg/*.dmg
+            nix-asset/*.sh

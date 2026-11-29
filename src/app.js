@@ -3416,6 +3416,28 @@ class MarkdownEditor {
       }
     }, true); // capture：先于 CM 在 lineDiv 上的冒泡监听
 
+    // ---- 整行粘贴（对齐 VSCode）：剪贴板文本以换行结尾（本应用剪整行/多行、
+    // CM lineWiseCopyCut 空选区复制均如此）时，粘贴为整行插入到当前行上方，
+    // 而不是在光标处内联插入。其余粘贴（普通选区、图片、富文本）仍走 CM 原路径；
+    // 多光标与 IME 组合中同样放行。capture 阶段先于 CM 的 paste 处理，接管时
+    // preventDefault + stopPropagation 阻断原生/CM 两路插入。
+    this.cm.getWrapperElement().addEventListener('paste', (e) => {
+      const cd = e.clipboardData;
+      if (!cd) return;
+      const text = cd.getData('text/plain');
+      if (!text || !/\n$/.test(text)) return;
+      if (this.cm.listSelections().length > 1) return; // 多光标：走 CM 原路径
+      const input = this.cm.display && this.cm.display.input;
+      if (input && input.composing) return;            // IME 组合中不接管
+      e.preventDefault();
+      e.stopPropagation();
+      const lines = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
+      const cur = this.cm.getCursor();
+      // 插到当前行行首（整行落位，原行被推到下方），光标停在粘贴内容首行行首
+      this.cm.replaceRange(lines.join('\n') + '\n', CodeMirror.Pos(cur.line, 0), null, 'paste');
+      this.cm.setCursor(CodeMirror.Pos(cur.line, 0));
+    }, true);
+
     // 编辑区：Ctrl/Cmd + 点击链接 → 用系统浏览器（系统默认程序）打开。
     // 仅左键 + Ctrl/⌘ 触发；Shift 多选、右键等保留 CodeMirror 原生行为。
     this.cm.on('mousedown', (cm, ev) => {
@@ -4462,6 +4484,13 @@ class MarkdownEditor {
     document.addEventListener('keydown', (e) => {
       if (this.handleShortcutRecording(e)) return;
 
+      // Shift+方向键连续扩选：记录最后一次按键时间。选中内容高亮
+      // _scheduleSelectionMatches 据此推迟 markText 的 DOM 改写（见其注释），
+      // 直到按键停顿后再刷新。
+      if (e.shiftKey && /^Arrow/.test(e.key)) {
+        this._shiftArrowAt = Date.now();
+      }
+
       // 禁用 Insert 覆写模式：CM5 默认键表绑定 Insert→toggleOverwrite，Chromium 对
       // contenteditable 也有原生覆写行为。误触 Insert 后光标变块状、输入会覆盖旧内容，
       // 用户难以察觉且常误以为是 bug，故全局禁用（Insert 在本应用无其他功能）。
@@ -5228,7 +5257,20 @@ class MarkdownEditor {
     const sels = this.cm.listSelections();
     const hasSel = sels.some(s => (s.anchor.line !== s.head.line) || (s.anchor.ch !== s.head.ch));
     if (!hasSel) { this.clearSelectionMatches(); return; } // 取消选中：立即清除，不留残影
-    this._selMatchTimer = setTimeout(() => this.updateSelectionMatches(), 150); // 轻防抖，拖选不卡
+    this._selMatchTimer = setTimeout(() => this._runSelectionMatchesWhenIdle(), 150); // 轻防抖，拖选不卡
+  }
+
+  // 选中内容高亮的实际刷新入口。Shift+方向键连续扩选期间必须推迟：markText
+  // 会在选区附近的可见行增删 <span> 节点，WebKitGTK 据此重锚 DOM 选区，
+  // anchor/focus 被交换或坍缩——表现即按住 Shift 多次移光标后选区断开、
+  // 起始点漂移（高亮 150ms 防抖后到达，恰好在第 2~3 次按键时命中）。这里
+  // 轮询等待按键停顿（200ms 无 Shift+方向键）后再刷新，扩选全程 DOM 不动。
+  _runSelectionMatchesWhenIdle() {
+    if (Date.now() - (this._shiftArrowAt || 0) < 200) {
+      this._selMatchTimer = setTimeout(() => this._runSelectionMatchesWhenIdle(), 150);
+      return;
+    }
+    this.updateSelectionMatches();
   }
 
   updateSelectionMatches() {

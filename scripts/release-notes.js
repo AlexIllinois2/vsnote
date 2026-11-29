@@ -1,6 +1,6 @@
-// 单一来源的 Release Note（v1.2.0），被 release.js 与 gen-update-json.cjs 共用，
+// 单一来源的 Release Note（v1.1.2），被 release.js 与 gen-update-json.cjs 共用，
 // 确保 Gitee Release body 与 update-windows-x86_64.json 的 notes 完全一致。
-const VERSION = '1.2.0';
+const VERSION = '1.1.2';
 
 const notesLines = [
   '## ⬇️ 下载',

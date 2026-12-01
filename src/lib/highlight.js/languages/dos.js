@@ -13,7 +13,10 @@ function dos(hljs) {
     { relevance: 10 }
   );
   const LABEL = {
-    begin: '^\\s*[A-Za-z._?][A-Za-z0-9_$#@~.?]*(:|\\s+label)'};
+    className: 'symbol',
+    begin: '^\\s*[A-Za-z._?][A-Za-z0-9_$#@~.?]*(:|\\s+label)',
+    relevance: 0
+  };
   const KEYWORDS = [
     "if",
     "else",
@@ -129,7 +132,6 @@ function dos(hljs) {
     name: 'Batch file (DOS)',
     aliases: [
       'bat',
-      'batch',
       'cmd'
     ],
     case_insensitive: true,

@@ -325,9 +325,8 @@ function ruby(hljs) {
     CLASS_REFERENCE,
     METHOD_DEFINITION,
     {
-      // swallow the scope resolution operator so `::` is not read as a symbol
-      begin: '::'
-    },
+      // swallow namespace qualifiers before symbols
+      begin: hljs.IDENT_RE + '::' },
     {
       className: 'symbol',
       begin: hljs.UNDERSCORE_IDENT_RE + '(!|\\?)?:',

@@ -35,8 +35,8 @@ function lisp(hljs) {
     { relevance: 0 }
   );
   const VARIABLE = {
-    scope: 'variable',
-    match: /\*[^\s()*]+\*/
+    begin: '\\*',
+    end: '\\*'
   };
   const KEYWORD = {
     className: 'symbol',

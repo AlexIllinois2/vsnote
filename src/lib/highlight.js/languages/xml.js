@@ -161,7 +161,10 @@ function xml(hljs) {
         starts: {
           end: /<\/style>/,
           returnEnd: true,
-          subLanguage: 'css'
+          subLanguage: [
+            'css',
+            'xml'
+          ]
         }
       },
       {
@@ -174,7 +177,11 @@ function xml(hljs) {
         starts: {
           end: /<\/script>/,
           returnEnd: true,
-          subLanguage: 'javascript'
+          subLanguage: [
+            'javascript',
+            'handlebars',
+            'xml'
+          ]
         }
       },
       // we need this for now for jSX

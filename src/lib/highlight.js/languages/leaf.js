@@ -6,7 +6,6 @@ Category: template
 */
 
 function leaf(hljs) {
-  const regex = hljs.regex;
   const IDENT = /([A-Za-z_][A-Za-z_0-9]*)?/;
   const LITERALS = [
     'true',
@@ -27,7 +26,7 @@ function leaf(hljs) {
       },
       {
         scope: 'keyword',
-        match: `\\b${regex.either(...LITERALS)}\\b`,
+        match: LITERALS.join("|"),
       },
       {
         scope: 'variable',

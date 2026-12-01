@@ -161,9 +161,7 @@ function kotlin(hljs) {
     name: 'Kotlin',
     aliases: [
       'kt',
-      'kts',
-      'ktm',
-      'ktx'
+      'kts'
     ],
     keywords: KEYWORDS,
     contains: [

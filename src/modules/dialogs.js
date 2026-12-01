@@ -66,12 +66,15 @@ function showConfirmDialog(opts) {
     const origCancel = cancelBtn.innerHTML;
     if (opts.confirmLabel) confirmBtn.textContent = opts.confirmLabel;
     if (opts.cancelLabel) cancelBtn.textContent = opts.cancelLabel;
+    // 危险操作（如删除文件）：确认按钮红底白字，关闭时移除避免污染其他确认框
+    if (opts.danger) confirmBtn.classList.add('dialog-btn-danger');
     dialog.classList.remove('hidden');
 
     const cleanup = () => {
       dialog.classList.add('hidden');
       confirmBtn.innerHTML = origConfirm;
       cancelBtn.innerHTML = origCancel;
+      confirmBtn.classList.remove('dialog-btn-danger');
       confirmBtn.removeEventListener('click', onConfirm);
       cancelBtn.removeEventListener('click', onCancel);
     };

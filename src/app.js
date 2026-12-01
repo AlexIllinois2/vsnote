@@ -6132,11 +6132,12 @@ class MarkdownEditor {
     });
   }
 
-  showConfirmDialog(title, message, action = null, labels = null) {
+  showConfirmDialog(title, message, action = null, labels = null, opts = {}) {
     return Dialogs.showConfirmDialog({
       title, message, action,
       confirmLabel: labels && labels.confirm,
       cancelLabel: labels && labels.cancel,
+      danger: !!opts.danger,
       t: (k, p) => this.t(k, p),
       showToast: (msg, type) => this.showToast(msg, type),
       doc: document,
@@ -7611,7 +7612,7 @@ class MarkdownEditor {
     const msg = ctx.isDir
       ? this.t('confirmDeleteFolder', { name })
       : this.t('confirmDeleteFile', { name });
-    const ok = await this.showConfirmDialog(this.t('fileDelete'), msg);
+    const ok = await this.showConfirmDialog(this.t('fileDelete'), msg, null, null, { danger: true });
     if (!ok) return;
     try {
       await invoke('remove_path', { path: ctx.path });

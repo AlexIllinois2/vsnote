@@ -32,7 +32,6 @@ function python(hljs) {
     'in',
     'is',
     'lambda',
-    'lazy',
     'match',
     'nonlocal|10',
     'not',
@@ -49,9 +48,7 @@ function python(hljs) {
   const BUILT_INS = [
     '__import__',
     'abs',
-    'aiter',
     'all',
-    'anext',
     'any',
     'ascii',
     'bin',
@@ -74,7 +71,6 @@ function python(hljs) {
     'filter',
     'float',
     'format',
-    'frozendict',
     'frozenset',
     'getattr',
     'globals',
@@ -107,7 +103,6 @@ function python(hljs) {
     'repr',
     'reversed',
     'round',
-    'sentinel',
     'set',
     'setattr',
     'slice',
@@ -199,7 +194,7 @@ function python(hljs) {
         relevance: 10
       },
       {
-        begin: /([fFtT][rR]|[rR][fFtT]|[fFtT])'''/,
+        begin: /([fF][rR]|[rR][fF]|[fF])'''/,
         end: /'''/,
         contains: [
           hljs.BACKSLASH_ESCAPE,
@@ -209,7 +204,7 @@ function python(hljs) {
         ]
       },
       {
-        begin: /([fFtT][rR]|[rR][fFtT]|[fFtT])"""/,
+        begin: /([fF][rR]|[rR][fF]|[fF])"""/,
         end: /"""/,
         contains: [
           hljs.BACKSLASH_ESCAPE,
@@ -237,7 +232,7 @@ function python(hljs) {
         end: /"/
       },
       {
-        begin: /([fFtT][rR]|[rR][fFtT]|[fFtT])'/,
+        begin: /([fF][rR]|[rR][fF]|[fF])'/,
         end: /'/,
         contains: [
           hljs.BACKSLASH_ESCAPE,
@@ -246,7 +241,7 @@ function python(hljs) {
         ]
       },
       {
-        begin: /([fFtT][rR]|[rR][fFtT]|[fFtT])"/,
+        begin: /([fF][rR]|[rR][fF]|[fF])"/,
         end: /"/,
         contains: [
           hljs.BACKSLASH_ESCAPE,

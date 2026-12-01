@@ -2777,6 +2777,18 @@ body.is-resizing .outline-sidebar {
   background-color: var(--accent-hover);
 }
 
+/* 危险操作（如删除确认）按钮：红底白字，需在 primary 之后声明以覆盖其配色 */
+.dialog-btn-danger {
+  background-color: var(--color-danger);
+  color: #fff;
+  border-color: var(--color-danger);
+}
+
+.dialog-btn-danger:hover {
+  background-color: var(--color-danger);
+  filter: brightness(0.88);
+}
+
 .dialog-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
